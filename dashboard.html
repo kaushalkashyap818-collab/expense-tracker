@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="top">
+  <form method="get" class="inline">
+    <label>Month <input type="month" name="month" value="{{ month }}" onchange="this.form.submit()"></label>
+  </form>
+  <p class="total">Spent this month <strong>₹{{ '{:,.2f}'.format(month_total) }}</strong></p>
+</section>
+
+<section class="card">
+  <h2>Add an expense</h2>
+  <form method="post" action="{{ url_for('add') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% set e = none %}{% include "_expense_fields.html" %}
+    <button class="btn">Add expense</button>
+  </form>
+</section>
+
+<section class="charts">
+  <div class="card"><h2>By category</h2>
+    {% if cat_values %}<canvas id="catChart" height="220"></canvas>
+    {% else %}<p class="muted">No expenses in {{ month }}. Add one above to see the breakdown.</p>{% endif %}
+  </div>
+  <div class="card"><h2>Last 6 months</h2>
+    {% if trend_values %}<canvas id="trendChart" height="220"></canvas>
+    {% else %}<p class="muted">Your monthly trend appears after your first expense.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Expenses in {{ month }}</h2>
+  {% if expenses %}
+  <div class="scroll"><table>
+    <thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead>
+    <tbody>
+    {% for x in expenses %}
+      <tr>
+        <td>{{ x.spent_on }}</td><td>{{ x.category }}</td><td>{{ x.note }}</td>
+        <td class="num">₹{{ '{:,.2f}'.format(x.amount) }}</td>
+        <td class="actions">
+          <a href="{{ url_for('edit', expense_id=x.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete', expense_id=x.id) }}" class="inline"
+                onsubmit="return confirm('Delete this expense?')">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="link danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted">Nothing recorded for this month yet.</p>{% endif %}
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const palette = ["#1f6f78", "#c9822b", "#5b6fb5", "#b3402f", "#6a9a4f", "#8a8f98"];
+  const catData = {{ cat_values | tojson }}, catLabels = {{ cat_labels | tojson }};
+  const trendData = {{ trend_values | tojson }}, trendLabels = {{ trend_labels | tojson }};
+  if (catData.length) new Chart(document.getElementById("catChart"), {
+    type: "doughnut",
+    data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: palette }] },
+    options: { plugins: { legend: { position: "bottom" } } }
+  });
+  if (trendData.length) new Chart(document.getElementById("trendChart"), {
+    type: "bar",
+    data: { labels: trendLabels, datasets: [{ label: "Total (₹)", data: trendData, backgroundColor: "#1f6f78" }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

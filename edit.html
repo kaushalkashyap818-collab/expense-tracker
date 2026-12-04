@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit expense{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Edit expense</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% set today = e.spent_on %}{% include "_expense_fields.html" %}
+    <button class="btn">Save changes</button>
+    <a class="btn ghost" href="{{ url_for('dashboard', month=e.spent_on[:7]) }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

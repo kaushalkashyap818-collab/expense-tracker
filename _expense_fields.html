@@ -1,0 +1,8 @@
+<label>Amount (₹) <input name="amount" type="number" step="0.01" min="0.01" required value="{{ e.amount if e else '' }}"></label>
+<label>Category
+  <select name="category">
+    {% for c in categories %}<option {{ 'selected' if e and e.category == c }}>{{ c }}</option>{% endfor %}
+  </select>
+</label>
+<label>Date <input name="spent_on" type="date" required value="{{ e.spent_on if e else today }}"></label>
+<label>Note <input name="note" maxlength="120" value="{{ e.note if e else '' }}"></label>
